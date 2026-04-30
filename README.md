@@ -91,5 +91,13 @@ ccc-/
 ├── app.js       # Algorithms, chart rendering, login, state management
 └── README.md
 ```
+## 📸 Screenshots
+
+![Screenshot 1](Screenshot 2026-04-30 212129.png)
+![Screenshot 2](Screenshot 2026-04-30 212220.png)
+![Screenshot 3](Screenshot 2026-04-30 212246.png)
+![Screenshot 4](Screenshot 2026-04-30 212303.png)
+![Screenshot 5](Screenshot 2026-04-30 212319.png)
+![Screenshot 6](Screenshot 2026-04-30 212335.png)
 
 > No dependencies. No build step. No internet required after opening.
