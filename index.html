@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockIQ — Buy/Sell Analyzer</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-logo">📈 StockIQ</div>
+      <p class="login-sub">Stock Buy-Sell Analyzer</p>
+      <div class="login-form">
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" id="login-name" placeholder="e.g. John Doe" autocomplete="off"/>
+        </div>
+        <div class="input-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="e.g. john@email.com" autocomplete="off"/>
+        </div>
+        <div class="login-error" id="login-error"></div>
+        <button class="btn-primary login-btn" onclick="doLogin()">Get Started →</button>
+      </div>
+      <p class="login-note">No password needed. Your data stays in your browser.</p>
+    </div>
+  </div>
+
+  <!-- APP (hidden until login) -->
+  <div id="app" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">📈 StockIQ</div>
+    <nav>
+      <a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+        <span class="icon">🏠</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="analyzer" onclick="navigate('analyzer',this)">
+        <span class="icon">🔍</span> Analyzer
+      </a>
+      <a href="#" class="nav-item" data-page="history" onclick="navigate('history',this)">
+        <span class="icon">📋</span> History
+      </a>
+      <a href="#" class="nav-item" data-page="about" onclick="navigate('about',this)">
+        <span class="icon">ℹ️</span> About
+      </a>
+    </nav>
+    <div class="sidebar-footer">v1.0.0</div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-right">
+      <span class="badge-live">● LIVE</span>
+      <span id="clock"></span>
+      <div class="user-chip" id="user-chip">
+        <span class="user-avatar" id="user-avatar">?</span>
+        <span id="user-name-display"></span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Logout">⏻</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main" id="main">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Overview of your stock analysis activity</p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi green"><div class="kpi-val" id="kpi-profit">$0</div><div class="kpi-lbl">Best Profit Found</div></div>
+        <div class="kpi blue"><div class="kpi-val" id="kpi-analyses">0</div><div class="kpi-lbl">Analyses Run</div></div>
+        <div class="kpi orange"><div class="kpi-val" id="kpi-txs">0</div><div class="kpi-lbl">Total Transactions</div></div>
+        <div class="kpi purple"><div class="kpi-val" id="kpi-days">0</div><div class="kpi-lbl">Days Analyzed</div></div>
+      </div>
+      <div class="dash-grid">
+        <div class="card span2">
+          <div class="card-title">Last Analysis Chart</div>
+          <div class="chart-wrap"><canvas id="dash-chart"></canvas></div>
+          <div id="dash-empty" style="text-align:center;color:#555;padding:40px 0;">Run an analysis to see chart here</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Analyze</div>
+          <label>Prices</label>
+          <textarea id="quick-input" placeholder="e.g. 7,1,5,3,6,4" rows="3"></textarea>
+          <button class="btn-primary" style="margin-top:12px;width:100%" onclick="quickAnalyze()">Analyze Now</button>
+          <div id="quick-result" style="margin-top:14px;"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Recent History</div>
+        <div id="dash-history">
+          <div style="color:#555;padding:16px 0;">No analyses yet. Run one to see history.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYZER PAGE -->
+    <div class="page" id="page-analyzer">
+      <div class="page-header">
+        <h2>Analyzer</h2>
+        <p>Find the optimal buy/sell strategy</p>
+      </div>
+      <div class="card">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="abtn-single" onclick="setMode('single',this)">Single Transaction</button>
+          <button class="mode-btn" id="abtn-multi" onclick="setMode('multi',this)">Multiple Transactions</button>
+          <button class="mode-btn" id="abtn-k" onclick="setMode('k',this)">At Most K</button>
+        </div>
+        <div id="k-wrap" style="display:none;margin-bottom:16px;">
+          <label>Max Transactions (K)</label>
+          <input id="k-val" type="number" min="1" value="2" class="num-input"/>
+        </div>
+        <label>Stock Prices (comma or space separated)</label>
+        <textarea id="a-prices" placeholder="e.g. 3, 3, 5, 0, 0, 3, 1, 4" rows="3"></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="runAnalysis()">🔍 Analyze</button>
+          <button class="btn-secondary" onclick="loadExample()">Load Example</button>
+          <button class="btn-secondary" onclick="clearAnalyzer()">Clear</button>
+        </div>
+        <div class="error-box" id="a-error"></div>
+      </div>
+
+      <div id="a-result" style="display:none;">
+        <div class="card">
+          <div class="algo-tag" id="a-algo-tag"></div>
+          <div class="profit-banner">
+            <div><div class="profit-big" id="a-profit">$0</div><div class="profit-lbl">Maximum Profit</div></div>
+            <div style="margin-left:auto;text-align:right;">
+              <div style="font-size:1.1rem;color:#ccc;" id="a-txcount">0</div>
+              <div class="profit-lbl">transactions</div>
+            </div>
+          </div>
+          <div class="stats-row" id="a-stats"></div>
+          <div class="chart-wrap" style="margin-top:16px;"><canvas id="a-chart"></canvas></div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-title">Transaction Breakdown</div>
+          <div id="a-txlist"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page" id="page-history">
+      <div class="page-header">
+        <h2>History</h2>
+        <p>All your past analyses</p>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <span style="color:#aaa;font-size:0.9rem;" id="hist-count">0 analyses</span>
+          <button class="btn-secondary" onclick="clearHistory()">Clear All</button>
+        </div>
+        <div id="history-list"><div style="color:#555;padding:20px 0;">No history yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div class="page" id="page-about">
+      <div class="page-header"><h2>About</h2><p>How StockIQ works</p></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-title">🧠 Algorithms Used</div>
+          <div class="about-item"><strong>Single Transaction</strong><p>Dynamic Programming O(n) — track min price seen so far, compute max profit at each step.</p></div>
+          <div class="about-item"><strong>Multiple Transactions</strong><p>Greedy O(n) — capture every upward slope. Sum all positive differences between consecutive days.</p></div>
+          <div class="about-item"><strong>At Most K Transactions</strong><p>DP O(kn) — 2D table where dp[t][d] = max profit using t transactions up to day d.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📖 How to Use</div>
+          <div class="about-item"><strong>1. Enter Prices</strong><p>Type stock prices separated by commas or spaces. Each price = one day.</p></div>
+          <div class="about-item"><strong>2. Choose Mode</strong><p>Pick how many transactions you want to allow.</p></div>
+          <div class="about-item"><strong>3. Analyze</strong><p>Hit Analyze to see max profit, chart, and transaction breakdown.</p></div>
+        </div>
+        <div class="card span2">
+          <div class="card-title">⚡ Complexity Reference</div>
+          <table class="ref-table">
+            <thead><tr><th>Mode</th><th>Algorithm</th><th>Time</th><th>Space</th></tr></thead>
+            <tbody>
+              <tr><td>Single</td><td>DP (Kadane variant)</td><td>O(n)</td><td>O(1)</td></tr>
+              <tr><td>Multiple</td><td>Greedy</td><td>O(n)</td><td>O(1)</td></tr>
+              <tr><td>At Most K</td><td>DP 2D table</td><td>O(kn)</td><td>O(kn)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  </div><!-- end #app -->
+  <script src="app.js"></script>
+</body>
+</html>
